@@ -1,0 +1,79 @@
+/**
+ * Styles for the Twitter/X New Tab extension
+ * 
+ * The overlay is designed to be invisible but still functional,
+ * allowing right-click context menus to work properly.
+ */
+
+/* The clickable overlay that sits on top of each tweet */
+.x-newtab-overlay {
+  /* Position absolutely within the tweet */
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  
+  /* Make it invisible but still clickable */
+  background: transparent;
+  
+  /* Sit above other content for right-click, but below interactive elements */
+  z-index: 1;
+  
+  /* Remove default link styling */
+  text-decoration: none;
+  color: transparent;
+  
+  /* Allow pointer events for right-click */
+  pointer-events: auto;
+  
+  /* Ensure it doesn't affect layout */
+  display: block;
+  
+  /* No outline on focus */
+  outline: none;
+}
+
+/* 
+ * Allow clicks to pass through to important interactive elements
+ * This ensures buttons, links, and other controls still work normally
+ */
+article[data-testid="tweet"] a:not(.x-newtab-overlay),
+article[data-testid="tweet"] button,
+article[data-testid="tweet"] [role="button"],
+article[data-testid="tweet"] [data-testid="like"],
+article[data-testid="tweet"] [data-testid="unlike"],
+article[data-testid="tweet"] [data-testid="retweet"],
+article[data-testid="tweet"] [data-testid="unretweet"],
+article[data-testid="tweet"] [data-testid="reply"],
+article[data-testid="tweet"] [data-testid="bookmark"],
+article[data-testid="tweet"] [data-testid="removeBookmark"],
+article[data-testid="tweet"] [data-testid="share"],
+article[data-testid="tweet"] [data-testid="caret"],
+article[data-testid="tweet"] [data-testid="Tweet-User-Avatar"],
+article[data-testid="tweet"] [data-testid="UserAvatar-Container-unknown"],
+article[data-testid="tweet"] img,
+article[data-testid="tweet"] video,
+article[data-testid="tweet"] [data-testid="tweetPhoto"],
+article[data-testid="tweet"] [data-testid="videoPlayer"],
+article[data-testid="tweet"] [data-testid="card.wrapper"],
+article[data-testid="tweet"] [aria-label*="Follow"],
+article[data-testid="tweet"] [data-testid="UserName"] {
+  position: relative;
+  z-index: 2;
+}
+
+/* Ensure the tweet container has proper positioning context */
+article[data-testid="tweet"] {
+  position: relative !important;
+}
+
+/* 
+ * Visual indicator on hover (optional - makes it clear the feature is active)
+ * Comment out if you prefer no visual feedback
+ */
+/*
+.x-newtab-overlay:hover {
+  background: rgba(29, 155, 240, 0.02);
+}
+*/
