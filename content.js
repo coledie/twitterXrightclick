@@ -38,7 +38,33 @@
     overlayClass: 'x-newtab-overlay',
     // Data attribute to mark processed tweets
     processedAttr: 'data-newtab-processed',
+    // URL patterns for main feed pages where the extension should be active
+    // These are pages with tweet feeds, NOT individual tweet/status pages
+    mainPagePatterns: [
+      /^https:\/\/(twitter|x|mobile\.twitter|mobile\.x)\.com\/home\/?/,
+      /^https:\/\/(twitter|x|mobile\.twitter|mobile\.x)\.com\/explore\/?/,
+      /^https:\/\/(twitter|x|mobile\.twitter|mobile\.x)\.com\/search\/?/,
+      /^https:\/\/(twitter|x|mobile\.twitter|mobile\.x)\.com\/notifications\/?/,
+      /^https:\/\/(twitter|x|mobile\.twitter|mobile\.x)\.com\/i\/bookmarks\/?/,
+      /^https:\/\/(twitter|x|mobile\.twitter|mobile\.x)\.com\/i\/lists\/?/,
+      /^https:\/\/(twitter|x|mobile\.twitter|mobile\.x)\.com\/[^/]+\/lists\/?/,
+    ],
   };
+
+  /**
+   * Check if the current URL is a main feed page (not an individual tweet page)
+   */
+  function isMainFeedPage() {
+    const url = location.href;
+    
+    // Explicitly exclude individual tweet/status pages
+    if (/\/status\/\d+/.test(url)) {
+      return false;
+    }
+    
+    // Check if current URL matches any main page pattern
+    return CONFIG.mainPagePatterns.some(pattern => pattern.test(url));
+  }
 
   /**
    * Extract the tweet URL from a tweet article element
@@ -164,8 +190,9 @@
 
   /**
    * Set up a MutationObserver to watch for new tweets
+   * Returns the observer so it can be disconnected later
    */
-  function setupObserver() {
+  function setupTweetObserver() {
     const debouncedProcess = debounce(processAllTweets, CONFIG.observerDebounce);
 
     const observer = new MutationObserver((mutations) => {
@@ -205,23 +232,68 @@
     return observer;
   }
 
+  // Store observer references so we can disconnect them
+  let tweetObserver = null;
+
+  /**
+   * Remove all overlays and completely disable the extension
+   */
+  function disableExtension() {
+    // Remove all overlays
+    const overlays = document.querySelectorAll('.' + CONFIG.overlayClass);
+    overlays.forEach(overlay => overlay.remove());
+    
+    // Remove processed attribute so tweets can be re-processed if we navigate back
+    const processedTweets = document.querySelectorAll('[' + CONFIG.processedAttr + ']');
+    processedTweets.forEach(tweet => tweet.removeAttribute(CONFIG.processedAttr));
+    
+    // Remove the active class from body to disable CSS styles
+    document.body.classList.remove('x-newtab-active');
+    
+    // Stop watching for new tweets
+    if (tweetObserver) {
+      tweetObserver.disconnect();
+      tweetObserver = null;
+    }
+    
+    console.log('[Twitter New Tab] Extension disabled on this page');
+  }
+
+  /**
+   * Enable the extension - add class and start observers
+   */
+  function enableExtension() {
+    document.body.classList.add('x-newtab-active');
+    
+    // Start observing for new tweets if not already
+    if (!tweetObserver) {
+      tweetObserver = setupTweetObserver();
+    }
+    
+    // Process existing tweets
+    processAllTweets();
+    
+    console.log('[Twitter New Tab] Extension enabled on this page');
+  }
+
   /**
    * Initialize the extension
    */
   function init() {
-    // Process tweets already on the page
-    processAllTweets();
-    
-    // Set up observer for new tweets (infinite scroll)
-    setupObserver();
-    
-    // Also process on navigation (Twitter is a SPA)
+    // Set up URL change detection (Twitter is a SPA)
     let lastUrl = location.href;
+    
     const urlObserver = new MutationObserver(() => {
       if (location.href !== lastUrl) {
         lastUrl = location.href;
         // Wait a bit for the new page content to load
-        setTimeout(processAllTweets, 500);
+        setTimeout(() => {
+          if (isMainFeedPage()) {
+            enableExtension();
+          } else {
+            disableExtension();
+          }
+        }, 500);
       }
     });
     
@@ -230,7 +302,13 @@
       subtree: true,
     });
 
-    console.log('[Twitter New Tab] Extension initialized');
+    // Initial activation based on current page
+    if (isMainFeedPage()) {
+      enableExtension();
+    } else {
+      // Don't do anything on non-main pages
+      console.log('[Twitter New Tab] Not a main feed page, extension inactive');
+    }
   }
 
   // Wait for DOM to be ready

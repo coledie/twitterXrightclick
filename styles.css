@@ -3,10 +3,13 @@
  * 
  * The overlay is designed to be invisible but still functional,
  * allowing right-click context menus to work properly.
+ * 
+ * All styles are scoped under .x-newtab-active to ensure they only
+ * apply when the extension is active on main feed pages.
  */
 
 /* The clickable overlay that sits on top of each tweet */
-.x-newtab-overlay {
+.x-newtab-active .x-newtab-overlay {
   /* Position absolutely within the tweet */
   position: absolute;
   top: 0;
@@ -38,33 +41,33 @@
  * Allow clicks to pass through to important interactive elements
  * This ensures buttons, links, and other controls still work normally
  */
-article[data-testid="tweet"] a:not(.x-newtab-overlay),
-article[data-testid="tweet"] button,
-article[data-testid="tweet"] [role="button"],
-article[data-testid="tweet"] [data-testid="like"],
-article[data-testid="tweet"] [data-testid="unlike"],
-article[data-testid="tweet"] [data-testid="retweet"],
-article[data-testid="tweet"] [data-testid="unretweet"],
-article[data-testid="tweet"] [data-testid="reply"],
-article[data-testid="tweet"] [data-testid="bookmark"],
-article[data-testid="tweet"] [data-testid="removeBookmark"],
-article[data-testid="tweet"] [data-testid="share"],
-article[data-testid="tweet"] [data-testid="caret"],
-article[data-testid="tweet"] [data-testid="Tweet-User-Avatar"],
-article[data-testid="tweet"] [data-testid="UserAvatar-Container-unknown"],
-article[data-testid="tweet"] img,
-article[data-testid="tweet"] video,
-article[data-testid="tweet"] [data-testid="tweetPhoto"],
-article[data-testid="tweet"] [data-testid="videoPlayer"],
-article[data-testid="tweet"] [data-testid="card.wrapper"],
-article[data-testid="tweet"] [aria-label*="Follow"],
-article[data-testid="tweet"] [data-testid="UserName"] {
+.x-newtab-active article[data-testid="tweet"] a:not(.x-newtab-overlay),
+.x-newtab-active article[data-testid="tweet"] button,
+.x-newtab-active article[data-testid="tweet"] [role="button"],
+.x-newtab-active article[data-testid="tweet"] [data-testid="like"],
+.x-newtab-active article[data-testid="tweet"] [data-testid="unlike"],
+.x-newtab-active article[data-testid="tweet"] [data-testid="retweet"],
+.x-newtab-active article[data-testid="tweet"] [data-testid="unretweet"],
+.x-newtab-active article[data-testid="tweet"] [data-testid="reply"],
+.x-newtab-active article[data-testid="tweet"] [data-testid="bookmark"],
+.x-newtab-active article[data-testid="tweet"] [data-testid="removeBookmark"],
+.x-newtab-active article[data-testid="tweet"] [data-testid="share"],
+.x-newtab-active article[data-testid="tweet"] [data-testid="caret"],
+.x-newtab-active article[data-testid="tweet"] [data-testid="Tweet-User-Avatar"],
+.x-newtab-active article[data-testid="tweet"] [data-testid="UserAvatar-Container-unknown"],
+.x-newtab-active article[data-testid="tweet"] img,
+.x-newtab-active article[data-testid="tweet"] video,
+.x-newtab-active article[data-testid="tweet"] [data-testid="tweetPhoto"],
+.x-newtab-active article[data-testid="tweet"] [data-testid="videoPlayer"],
+.x-newtab-active article[data-testid="tweet"] [data-testid="card.wrapper"],
+.x-newtab-active article[data-testid="tweet"] [aria-label*="Follow"],
+.x-newtab-active article[data-testid="tweet"] [data-testid="UserName"] {
   position: relative;
   z-index: 2;
 }
 
 /* Ensure the tweet container has proper positioning context */
-article[data-testid="tweet"] {
+.x-newtab-active article[data-testid="tweet"] {
   position: relative !important;
 }
 
@@ -73,7 +76,7 @@ article[data-testid="tweet"] {
  * Comment out if you prefer no visual feedback
  */
 /*
-.x-newtab-overlay:hover {
+.x-newtab-active .x-newtab-overlay:hover {
   background: rgba(29, 155, 240, 0.02);
 }
 */
